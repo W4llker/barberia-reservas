@@ -1,0 +1,31 @@
+{
+  "expo": {
+    "name": "BarberApp",
+    "slug": "barberia-reservas",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "barberapp",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "backgroundColor": "#121E2E"
+    },
+    "android": {
+      "package": "cl.grupo3.barberia",
+      "adaptiveIcon": {
+        "backgroundColor": "#121E2E"
+      }
+    },
+    "ios": {
+      "bundleIdentifier": "cl.grupo3.barberia",
+      "supportsTablet": false
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-asset"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

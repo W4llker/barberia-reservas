@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.db
+*.sqlite3
+.pytest_cache/
+
+# Node / React / Expo
+node_modules/
+dist/
+.expo/
+*.apk
+*.aab
+
+# Configuración local (solo se versiona .env.example)
+.env
+.env.*
+!.env.example
+
+# Editores y SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

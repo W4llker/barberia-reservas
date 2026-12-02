@@ -1,0 +1,1 @@
+{"root":["./src/App.tsx","./src/auth.tsx","./src/main.tsx","./src/api/client.ts","./src/api/types.ts","./src/components/Layout.tsx","./src/components/RutaProtegida.tsx","./src/pages/Catalogo.tsx","./src/pages/Login.tsx","./src/pages/Registro.tsx","./src/pages/ReservaDetalle.tsx","./src/pages/ReservaForm.tsx","./src/pages/Reservas.tsx"],"version":"5.6.3"}
