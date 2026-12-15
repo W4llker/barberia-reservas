@@ -1,7 +1,8 @@
 // Registro de cliente. POST /auth/registro (rol: cliente), luego vuelve al inicio de sesión.
+import { aviso } from '@/alert';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { api } from '@/api/client';
 import { Button, Caption, Field } from '@/components/ui';
 import { colors } from '@/theme';
@@ -15,8 +16,8 @@ export default function Registro() {
   const crear = async () => {
     try {
       await api.registro(nombre.trim(), email.trim(), password);
-      Alert.alert('Cuenta creada', 'Ahora puedes iniciar sesión.', [{ text: 'OK', onPress: () => router.back() }]);
-    } catch { Alert.alert('No se pudo registrar', 'Revisa los datos ingresados.'); }
+      aviso('Cuenta creada', 'Ahora puedes iniciar sesión.', [{ text: 'OK', onPress: () => router.back() }]);
+    } catch { aviso('No se pudo registrar', 'Revisa los datos ingresados.'); }
   };
 
   return (

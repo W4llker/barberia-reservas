@@ -1,0 +1,42 @@
+# Blueprint de Render (https://render.com/docs/blueprint-spec) para el backend.
+# Uso: Render → New → Blueprint → seleccionar este repositorio.
+# Plan gratuito: los servicios se duermen tras 15 min sin uso y el disco es efímero
+# (SQLite se reinicia en cada despliegue; PostgreSQL queda para el siguiente incremento).
+envVarGroups:
+  - name: barberia-compartido
+    envVars:
+      - key: SERVICE_KEY
+        generateValue: true
+
+services:
+  - type: web
+    name: barberia-auth
+    runtime: python
+    plan: free
+    rootDir: auth_service
+    buildCommand: pip install -r requirements.txt
+    startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /docs
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: SECRET_KEY
+        generateValue: true
+      - fromGroup: barberia-compartido
+
+  - type: web
+    name: barberia-booking
+    runtime: python
+    plan: free
+    rootDir: booking_service
+    buildCommand: pip install -r requirements.txt
+    startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /docs
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: AUTH_URL
+        value: https://barberia-auth.onrender.com
+      - key: CORS_ORIGINS
+        value: https://w4llker.github.io
+      - fromGroup: barberia-compartido

@@ -1,7 +1,8 @@
 // Pantalla 1 — Inicio de sesión. POST /auth/login → token.
+import { aviso } from '@/alert';
 import { Link } from 'expo-router';
 import React, { useState } from 'react';
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useAuth } from '@/auth';
 import { Button, Caption, Field } from '@/components/ui';
 import { ApiError } from '@/api/types';
@@ -19,7 +20,7 @@ export default function Login() {
     catch (e) {
       // Un solo mensaje para usuario o contraseña incorrectos; 429 = bloqueo por intentos.
       const msg = e instanceof ApiError && e.status === 429 ? 'Demasiados intentos. Espera 10 minutos.' : 'Usuario o contraseña incorrectos';
-      Alert.alert('No se pudo iniciar sesión', msg);
+      aviso('No se pudo iniciar sesión', msg);
     } finally { setEnviando(false); }
   };
 

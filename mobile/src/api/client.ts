@@ -1,6 +1,7 @@
 // Facade de la API: único punto de acceso al backend (mismo contrato que web/src/api/client.ts).
 // Con EXPO_PUBLIC_USE_MOCK=true responde con los datos de los mockups, sin backend.
 import * as SecureStore from 'expo-secure-store';
+import { Platform } from 'react-native';
 import { ApiError, LoginResponse, Profesional, Reserva, ReservaCreate, Servicio, Usuario } from './types';
 import { horariosOcupadosMock, profesionalesMock, reservasMock, serviciosMock, usuarioMock } from './mock';
 
@@ -8,10 +9,14 @@ const BASE = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8002';
 const USE_MOCK = (process.env.EXPO_PUBLIC_USE_MOCK ?? 'true') === 'true';
 const TOKEN_KEY = 'barberia.token';
 
+// En Android/iOS el token va cifrado en SecureStore (llavero del sistema).
+// La versión web del prototipo (desplegada en GitHub Pages) no tiene SecureStore:
+// ahí se usa sessionStorage, que se borra al cerrar la pestaña.
+const esWeb = Platform.OS === 'web';
 export const tokenStore = {
-  get: () => SecureStore.getItemAsync(TOKEN_KEY),
-  set: (t: string) => SecureStore.setItemAsync(TOKEN_KEY, t),
-  clear: () => SecureStore.deleteItemAsync(TOKEN_KEY),
+  get: async () => (esWeb ? globalThis.sessionStorage?.getItem(TOKEN_KEY) ?? null : SecureStore.getItemAsync(TOKEN_KEY)),
+  set: async (t: string) => { if (esWeb) globalThis.sessionStorage?.setItem(TOKEN_KEY, t); else await SecureStore.setItemAsync(TOKEN_KEY, t); },
+  clear: async () => { if (esWeb) globalThis.sessionStorage?.removeItem(TOKEN_KEY); else await SecureStore.deleteItemAsync(TOKEN_KEY); },
 };
 
 let onUnauthorized: (() => void) | undefined;
@@ -70,15 +75,41 @@ export const api = {
     return horariosOcupadosMock;
   },
   async crearReserva(data: ReservaCreate): Promise<Reserva> {
-    if (USE_MOCK) { await delay(); return { ...reservasMock[0], id: Date.now(), notas: data.notas }; }
+    if (USE_MOCK) {
+      // Mismas reglas que el booking_service: término = inicio + duración, 409 si el bloque choca.
+      await delay();
+      const servicio = serviciosMock.find((x) => x.id === data.servicio_id) ?? serviciosMock[0];
+      const profesional = profesionalesMock.find((x) => x.id === data.profesional_id) ?? profesionalesMock[0];
+      const ini = new Date(data.inicio);
+      const fin = new Date(ini.getTime() + servicio.duracion_min * 60000);
+      const choca = reservasMock.some((r) => r.estado !== 'cancelada' && r.profesional.id === profesional.id
+        && new Date(r.inicio) < fin && ini < new Date(r.fin));
+      if (choca) throw new ApiError(409, 'Horario ocupado');
+      const p2 = (n: number) => String(n).padStart(2, '0');
+      const finIso = `${data.inicio.slice(0, 11)}${p2(fin.getHours())}:${p2(fin.getMinutes())}:00`;
+      const nueva: Reserva = { id: Date.now(), servicio, profesional, inicio: data.inicio, fin: finIso, estado: 'confirmada', notas: data.notas };
+      reservasMock.unshift(nueva);
+      return nueva;
+    }
     return request('/api/reservas', { method: 'POST', body: JSON.stringify(data) }); // 409 si se superpone
   },
   async reagendar(id: number, inicio: string): Promise<Reserva> {
-    if (USE_MOCK) { await delay(); return { ...reservasMock[0], id, inicio }; }
+    if (USE_MOCK) {
+      await delay();
+      const r = reservasMock.find((x) => x.id === id);
+      if (!r) throw new ApiError(404, 'No encontrada');
+      r.inicio = inicio;
+      return r;
+    }
     return request(`/api/reservas/${id}`, { method: 'PATCH', body: JSON.stringify({ inicio }) });
   },
   async cancelar(id: number): Promise<void> {
-    if (USE_MOCK) { await delay(); return; }
+    if (USE_MOCK) {
+      await delay();
+      const r = reservasMock.find((x) => x.id === id);
+      if (r) r.estado = 'cancelada'; // soft delete: la reserva sigue en el historial
+      return;
+    }
     return request(`/api/reservas/${id}`, { method: 'DELETE' }); // soft delete: estado = cancelada
   },
 };
