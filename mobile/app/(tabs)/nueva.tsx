@@ -1,7 +1,8 @@
 // Pantalla 3 — Nueva reserva. GET /api/servicios, GET /api/profesionales, POST /api/reservas (409 si choca).
+import { aviso } from '@/alert';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useMemo, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { api } from '@/api/client';
 import { ApiError, Profesional, Servicio } from '@/api/types';
 import { Button, Caption, Field, Select } from '@/components/ui';
@@ -38,9 +39,9 @@ export default function NuevaReserva() {
       const r = await api.crearReserva({ servicio_id: servicio.id, profesional_id: profesional.id, inicio: `${fecha}T${hora}:00`, notas: notas || undefined });
       router.replace(`/reserva/${r.id}?creada=1`);
     } catch (e) {
-      if (e instanceof ApiError && e.status === 409) Alert.alert('Horario ocupado', 'Ese bloque ya está reservado con este profesional. Elige otro.');
-      else if (e instanceof ApiError && e.status === 422) Alert.alert('Fecha inválida', 'La reserva debe ser en el futuro.');
-      else Alert.alert('Error', 'No se pudo crear la reserva.');
+      if (e instanceof ApiError && e.status === 409) aviso('Horario ocupado', 'Ese bloque ya está reservado con este profesional. Elige otro.');
+      else if (e instanceof ApiError && e.status === 422) aviso('Fecha inválida', 'La reserva debe ser en el futuro.');
+      else aviso('Error', 'No se pudo crear la reserva.');
     }
   };
 

@@ -1,7 +1,8 @@
 // Pantalla 4 — Detalle / confirmación. GET, PATCH (reagendar) y DELETE (cancelar = cambio de estado).
+import { aviso } from '@/alert';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { api } from '@/api/client';
 import { Reserva } from '@/api/types';
 import { Button, Caption } from '@/components/ui';
@@ -16,11 +17,11 @@ export default function DetalleReserva() {
   useEffect(() => { api.reserva(Number(id)).then(setR).catch(() => router.back()); }, [id]);
   if (!r) return <ActivityIndicator style={{ marginTop: 40 }} color={colors.red} />;
 
-  const cancelar = () => Alert.alert('Cancelar reserva', 'La reserva quedará como cancelada y liberará el horario.', [
+  const cancelar = () => aviso('Cancelar reserva', 'La reserva quedará como cancelada y liberará el horario.', [
     { text: 'Volver', style: 'cancel' },
     { text: 'Cancelar reserva', style: 'destructive', onPress: async () => { await api.cancelar(r.id); router.replace('/(tabs)'); } },
   ]);
-  const reagendar = () => Alert.alert('Reagendar', 'Pendiente: abrirá Nueva reserva con los datos precargados.');
+  const reagendar = () => aviso('Reagendar', 'Pendiente: abrirá Nueva reserva con los datos precargados.');
 
   const filas: [string, string][] = [
     ['Servicio', `${r.servicio.nombre} (${r.servicio.duracion_min} min)`],
