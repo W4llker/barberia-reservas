@@ -116,6 +116,7 @@ Nunca se versionan `.env` ni claves. Cada servicio trae un `.env.example`:
 
 * `docs/informes/aptc106_s6grupo3.docx` — Sumativa 2: propuesta de aplicación.
 * `docs/informes/aptc106_s9grupo3.docx` — Sumativa 3: propuesta y visualización al repositorio.
+* `docs/informes/aptc106_s11grupo3.docx` — Sumativa 4: despliegue en la nube y prototipo móvil.
 * `docs/mockups/` — mockups de la app móvil y flujo de navegación (`generar_mockups.py` los regenera).
 
 ## Licencia
