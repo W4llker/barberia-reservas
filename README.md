@@ -77,6 +77,17 @@ cp .env.example .env     # EXPO_PUBLIC_USE_MOCK=true → datos de ejemplo sin ba
 npx expo start
 ```
 
+## Despliegue en la nube
+
+| Componente | Dónde | Cómo |
+|---|---|---|
+| App móvil (versión web del prototipo Expo) | GitHub Pages: https://w4llker.github.io/barberia-reservas/ | `.github/workflows/deploy-mobile-web.yml` compila con `expo export -p web` y publica en cada push a `main` que toque `mobile/` |
+| auth_service y booking_service | Render (plan gratuito) | `render.yaml` (Blueprint): Render → New → Blueprint → este repositorio |
+
+La versión publicada en Pages usa `EXPO_PUBLIC_USE_MOCK=true`: navega por las cinco pantallas con
+datos de ejemplo y no depende del backend. En el navegador el token se guarda en `sessionStorage`
+(SecureStore solo existe en Android/iOS).
+
 ## Pruebas
 
 ```bash
@@ -105,6 +116,7 @@ Nunca se versionan `.env` ni claves. Cada servicio trae un `.env.example`:
 
 * `docs/informes/aptc106_s6grupo3.docx` — Sumativa 2: propuesta de aplicación.
 * `docs/informes/aptc106_s9grupo3.docx` — Sumativa 3: propuesta y visualización al repositorio.
+* `docs/informes/aptc106_s11grupo3.docx` — Sumativa 4: despliegue en la nube y prototipo móvil.
 * `docs/mockups/` — mockups de la app móvil y flujo de navegación (`generar_mockups.py` los regenera).
 
 ## Licencia

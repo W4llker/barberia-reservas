@@ -1,0 +1,54 @@
+# Publica la app móvil (Expo) en su versión web en GitHub Pages.
+# Se ejecuta con cada push a main que toque mobile/ y también a mano (workflow_dispatch).
+name: Desplegar app móvil (web) en GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths: ["mobile/**", ".github/workflows/deploy-mobile-web.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      - run: npx tsc --noEmit
+      # Prototipo con datos de ejemplo: no depende de que el backend esté arriba.
+      - run: npx expo export -p web
+        env:
+          EXPO_PUBLIC_USE_MOCK: "true"
+          CI: "1"
+      # GitHub Pages sirve 404.html en rutas desconocidas: así funcionan los enlaces directos (/nueva, /cuenta).
+      - run: cp dist/index.html dist/404.html && touch dist/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: mobile/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

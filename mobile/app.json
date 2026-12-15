@@ -25,7 +25,12 @@
       "expo-asset"
     ],
     "experiments": {
-      "typedRoutes": true
+      "typedRoutes": true,
+      "baseUrl": "/barberia-reservas"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
     }
   }
 }
